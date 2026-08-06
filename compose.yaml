@@ -1,14 +1,12 @@
 services:
   postgres:
     image: 'postgres:18'
-    container_name: rbac-postgres
+    container_name: ${POSTGRES_CONTAINER_NAME}
     restart: unless-stopped # Docker restart or computer reboot, it will come back again
-    environment:
-      - 'POSTGRES_DB=rbac'
-      - 'POSTGRES_PASSWORD=postgres'
-      - 'POSTGRES_USER=postgres'
+    env_file:
+      - .env
     ports:
-      - '5433:5432'
+      - "${POSTGRES_PORT}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql
 
@@ -25,10 +23,11 @@ services:
       context: .
       dockerfile: Dockerfile
 
-    container_name: rbac-api
-
+    container_name: ${APP_CONTAINER_NAME}
+    env_file:
+      - .env
     ports:
-      - "8080:8080"
+      - "${SERVER_PORT}:8080"
 
     depends_on:
       postgres:
